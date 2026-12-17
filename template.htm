@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>河南理工大学 · 南校区  |  三维校园</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eeede7;color:#183a33;overflow:hidden;font-family:'Microsoft YaHei',sans-serif}
+header{position:fixed;top:14px;left:2%;pointer-events:none;background:#eeede7ec;padding:8px 15px 5px;border-radius:12px}footer p{background:#eeede7ec;display:table;padding:3px 8px;border-radius:6px;margin:6px auto 0}small{font:600 10px Arial;letter-spacing:2.7px;color:#52756b}h1{font-size:clamp(17px,2vw,29px);margin:4px 0;letter-spacing:.06em}p{margin:6px 0;font-size:12px;letter-spacing:1px;color:#536562}
+footer{position:fixed;bottom:18px;width:100%;text-align:center}nav{display:inline-flex;gap:2px;background:#fffffff0;padding:5px;box-shadow:0 6px 25px #28453822;border-radius:28px;flex-wrap:wrap;justify-content:center}
+button{font:14px 'Microsoft YaHei';border:none;background:none;cursor:pointer;border-radius:22px;color:#2d5049;padding:8px 15px}button:hover{background:#e5ebe5}button.on{background:#215448;color:white}#labels{position:fixed;top:25px;right:3%;background:white;border:1px solid #cbd7cf}#labels.on{background:#215448}
+i{position:fixed;pointer-events:none;transform:translate(-50%,-110%);font:12px 'Microsoft YaHei';background:#143d37e8;color:white;padding:4px 8px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 6px #24352b22}i:after{content:"";position:absolute;bottom:-5px;left:50%;border:5px solid transparent;border-bottom:0;border-top-color:#143d37e8}
+#status{position:absolute;top:45%;width:100%;text-align:center}canvas{display:block}
+@media(max-width:700px){button{padding:8px;font-size:12px}header{top:11px}small{font-size:8px;letter-spacing:1px}#labels{top:10px}p{font-size:10px}nav{max-width:96%}}
+</style>
+<div id="status">正在载入校园模型…</div><div id="tags"></div>
+<header><small>HENAN POLYTECHNIC UNIVERSITY</small><h1>河南理工大学 · 南校区</h1><p>焦作　/　2025 年 6 月校图示意</p></header>
+<button id="labels" class="on">地标名称</button>
+<footer><nav></nav><p>拖动旋转　·　滚轮缩放　·　右键拖动平移</p></footer>
+<!-- LICENCE_TEXT -->
+<script>THREE_LIB</script><script>ORBIT_LIB</script><script>
+const $=q=>document.querySelector(q), text=$('#status');
+async function start(){
+const raw=Uint8Array.from(atob('GLB_DATA'),v=>v.charCodeAt(0)),bin=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const len=new DataView(bin).getUint32(12,true), g=JSON.parse(new TextDecoder().decode(new Uint8Array(bin,20,len)));
+function acc(i){
+ const a=g.accessors[i],v=g.bufferViews[a.bufferView],N=a.type==='VEC3'?3:1,T={5123:Uint16Array,5125:Uint32Array,5126:Float32Array}[a.componentType];
+ return new THREE.BufferAttribute(new T(bin,28+len+(v.byteOffset||0)+(a.byteOffset||0),a.count*N),N)
+}
+const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,50,6500),renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setClearColor(0xeeede7);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));document.body.appendChild(renderer.domElement);
+const mats=g.materials.map(m=>new THREE.MeshLambertMaterial({color:new THREE.Color(...m.pbrMetallicRoughness.baseColorFactor.slice(0,3)),side:THREE.DoubleSide}));
+for(const m of g.meshes)for(const p of m.primitives){
+ const o=new THREE.BufferGeometry();o.setAttribute('position',acc(p.attributes.POSITION));o.setAttribute('normal',acc(p.attributes.NORMAL));o.setIndex(acc(p.indices));
+ const b=new THREE.Mesh(o,mats[p.material]);b.castShadow=b.receiveShadow=true;scene.add(b)
+}
+scene.add(new THREE.HemisphereLight(0xf0f6ff,0xe0d5c4,1.72));
+let sun=new THREE.DirectionalLight(0xffedcf,2.3);sun.position.set(-1300,1850,920);scene.add(sun);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-1100,right:1100,top:1100,bottom:-1100,near:100,far:4200});sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.00013;sun.shadow.normalBias=.32;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+const ctrl=new OrbitControls(camera,renderer.domElement);ctrl.maxPolarAngle=1.41;ctrl.minZoom=.6;ctrl.maxZoom=42;
+const tags=[['第一图书馆',595,644,28],['东区体育场',1461,580,14],['第二图书馆',1161,334,37],['馨月湖',699,913,4],['南大门',594,1054,23],['明德楼',812,682,27],['西区田径场',989,939,8],['三号教学楼',1108,764,25],['清涟湖',1327,457,7],['荷花湖',350,832,6],['国家重点实验室大楼',390,1025,43],['新河',705,287,3],['体育馆',1548,578,36],['世纪广场',594,716,3],['一号教学楼',653,768,21],['二号教学楼',537,768,21],['一号实验楼',678,682,21],['二号实验楼',508,682,21],['东大门',1587,715,18],['西大门',157,715,12]].map(([t,x,y,h])=>{let el=document.createElement('i');el.textContent=t;$('#tags').append(el);return [el,new THREE.Vector3((x-879)*1.1,h*1.1,(y-592)*1.1)]});
+function draw(){
+ renderer.render(scene,camera);let used=[];
+ for(let [el,pos] of tags){
+ const v=pos.clone().project(camera),x=(v.x+1)*innerWidth/2,y=(1-v.y)*innerHeight/2;
+ const show=x>67&&x<innerWidth-67&&!(x<360&&y<141)&&y>88&&y<innerHeight-82&&!used.some(([a,b])=>Math.abs(a-x)<100&&Math.abs(b-y)<31);
+ el.hidden=!show;if(show){used.push([x,y]);el.style.left=x+'px';el.style.top=y+'px'}
+ }
+}
+function resize(){let w=Math.max(2120,1460*innerWidth/innerHeight)/2,h=w*innerHeight/innerWidth;Object.assign(camera,{left:-w,right:w,top:h,bottom:-h});camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);draw()}
+function go([name,x,y,a,e,z],b){
+ document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('on',n===b));ctrl.target.set((x-879)*1.1,0,(y-592)*1.1);
+ camera.position.copy(ctrl.target).add(new THREE.Vector3().setFromSphericalCoords(2750,(90-e)*Math.PI/180,a*Math.PI/180));
+ camera.zoom=z;camera.updateProjectionMatrix();ctrl.update();draw()
+}
+for(let p of [['全校鸟瞰',879,592,-14,49,.94],['世纪广场',593,726,12,34,4.1],['馨月湖',689,867,42,38,4.9],['东区体育场',1462,555,-38,38,4.6],['第二图书馆',1168,363,16,24,6.5],['正北俯视',879,592,0,89.999,.90]]){
+ let b=document.createElement('button');b.textContent=p[0];b.onclick=()=>go(p,b);$('nav').append(b)
+}
+$('#labels').onclick=function(){$('#tags').hidden=!this.classList.toggle('on')};
+window.addEventListener('resize',resize);ctrl.addEventListener('change',draw);resize();$('nav button').click();text.remove()
+}
+start().catch(e=>{text.textContent='请在支持 WebGL 的新版浏览器中打开，或直接查看随附的 PNG 渲染图。';console.error(e)})
+</script></html>
+

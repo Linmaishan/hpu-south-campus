@@ -1,0 +1,7 @@
+workfiles/
+.runtime/
+__pycache__/
+*.zip
+*.blend[0-9]*
+*.log
+.env*
