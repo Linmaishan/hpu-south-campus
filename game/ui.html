@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>理工漫游 · 南校区的一天</title>
+<title>大学 ONLINE · 理工漫游</title>
 <style>
 :root{--dark:#152c3cf0;--gold:#ffcb52;--sea:#74edcf;--pad:clamp(12px,2vw,32px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
@@ -43,12 +43,13 @@ kbd{font:bold 12px system-ui;background:#fff2;padding:3px 6px;border-radius:5px;
 }
 @media(max-height:520px){#radar{width:83px}#mapbox{top:58px}#stick{width:96px;height:96px}#actions button{width:54px;height:54px;font-size:13px}#msg{top:18%;max-width:43%}#prompt{bottom:8%}#loc{display:none}#big{width:min(calc(96vw - 32px),90dvh)}}
 @media(max-width:510px){#task{max-width:56%}#clock{display:none}#radar{width:89px}#actions{gap:5px}#actions button{width:53px;height:53px;font-size:13px}#prompt{bottom:19%}#msg{top:31%}}
+%%STORY_CSS%%
 </style>
 <canvas id="world"></canvas>
-<div id="load"><div><small>HPU　/　南校区</small><h1>理工漫游</h1><p id="loading">正在整理校园路线…</p></div></div>
+<div id="load"><div><small>HPU　/　南校区</small><h1>理工漫游</h1><p id="loading">南校区 · 正在载入大学四年…</p></div></div>
 <div id="hud">
- <div id="task"><small id="chapter"></small><b id="title"></b><div id="hint"></div></div>
- <div id="top"><div id="clock"><span>☀</span><time>09:00</time></div><button id="sound" aria-label="音效" title="音效"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="wave" d="M16 9L22 15M22 9L16 15"/></svg></button><button id="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19"/></svg></button></div>
+ <div id="task"><small id="chapter"></small><b id="title"></b><div id="hint"></div><div id="track"></div><span id="count"></span></div>
+ <div id="top"><button id="bookBtn">相册</button><div id="clock"><span>☀</span><time>09:00</time></div><button id="sound" aria-label="音效" title="音效"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="wave" d="M16 9L22 15M22 9L16 15"/></svg></button><button id="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5V19M16 5V19"/></svg></button></div>
  <div id="mapbox"><canvas id="radar" width="360" height="360" title="校园地图"></canvas><span id="loc"></span></div>
  <div id="pin" hidden></div><div id="msg" hidden></div>
  <button id="prompt" hidden></button>
@@ -57,14 +58,12 @@ kbd{font:bold 12px system-ui;background:#fff2;padding:3px 6px;border-radius:5px;
 </div>
 <div class="veil" id="menu" hidden><div class="panel">
 <small>HENAN POLYTECHNIC UNIVERSITY</small><h2 id="heading">理工漫游</h2><p id="score"></p>
-<p>向前走近黄色标记，按 E 或点互动按钮。拖动画面转向，双击地面让镜头转到身后。点击小地图可设置目的地。</p>
+<p>靠近黄标按 E 或点提示互动。点击左上角任务条可查看四年相册。拖动画面转向，双击地面让镜头转到身后。点击小地图可设置目的地。</p>
 <p>手机用左下摇杆移动，点「跑步」切换速度。电脑用 WASD 移动、Shift 跑步、空格跳跃、B 骑车、M 看地图、Esc 暂停。</p>
-<div class="row"><button class="primary" id="resume">继续漫游</button><button id="openmap">地图</button><button id="respawn">回广场</button><button id="restart">重新开始</button><a id="album" download="馨月湖.jpg" hidden>保存湖景照</a><a href="../" id="original">原版沙盘 ↗</a></div></div></div>
+<div class="row"><button class="primary" id="resume">继续漫游</button><button id="openmap">地图</button><button id="respawn">回南门</button><button id="restart">重新开始</button><button id="showBook">四年相册</button><a href="../" id="original">原版沙盘 ↗</a></div></div></div>
 <div class="veil" id="atlas" hidden><div class="panel"><div class="row"><b>南校区　·　北 ↑</b><button id="closemap">返回游戏</button></div>
-<canvas id="big" width="1520" height="1020"></canvas><div class="row"><small>点地图导航　·　黄点为任务</small><button id="clear">跟随任务</button></div></div></div>
-<div id="flash"></div>
+<canvas id="big" width="1520" height="1020"></canvas><div class="row"><small>黄点为任务 · 青点为打卡地点</small><button id="clear">跟随任务</button></div></div></div>
+%%PANELS%%
 <!-- %%NOTICE%% -->
 <script>%%LIBRARY%%</script>
 <script>%%GAME_JS%%</script></html>
-
-

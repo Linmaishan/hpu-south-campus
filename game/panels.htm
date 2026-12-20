@@ -1,0 +1,22 @@
+<div class="veil" id="scan" hidden><div class="panel scanBox">
+<small>南大门　 /　新生通道</small><h2>人脸核验</h2>
+<div class="scanner"><canvas id="portrait" width="360" height="360"></canvas><div></div></div>
+<h3 id="scanText"></h3><p>仅模拟游戏角色核验，不调用摄像头</p>
+</div></div>
+<div class="veil" id="book" hidden><div class="panel bookPanel">
+<div class="row"><small>大学 ONLINE　/　四年相册</small><button id="bookBack">返回游戏</button></div>
+<h2>我的大学四年</h2><p id="bookStatus"></p><p>点未拍地点可导航，抵达后按 E 或点拍照。点已拍照片可以保存。</p>
+<div id="photos"></div></div></div>
+<div class="veil" id="photo" hidden><div class="panel review">
+<small id="photoDetail"></small><h2 id="photoTitle"></h2>
+<img id="preview" alt="校园纪念照">
+<div class="row"><a id="savePhoto" download>保存照片</a><button id="photoBack" class="primary">继续漫游</button></div>
+</div></div>
+<div class="veil" id="notice" hidden><div class="panel diploma">
+<small>河南理工大学　/　游戏毕业通知</small>
+<div class="seal">毕</div><h2 id="noticeTitle"></h2>
+<p>四年主线已完成　·　16 处地标已打卡</p>
+<p>已接取最后的任务。前往西大门外，和同学们穿上学士服，拍一张毕业合影。</p>
+<button id="toWest" class="primary">前往西大门</button>
+</div></div>
+<canvas id="photoFrame" width="1152" height="720" hidden></canvas>

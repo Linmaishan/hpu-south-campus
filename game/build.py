@@ -24,11 +24,22 @@ def bake():
     paint,level,high,water=[ImageDraw.Draw(x) for x in layers]
     tris=[]; kinds=[]
     for idx,m in enumerate(doc['meshes']):
-        if not idx:continue
+        if idx in (0,153,155):continue
         for p in m['primitives']:
             k=p['material']
             v=attr(p['attributes']['POSITION']).reshape(-1,3)/1.1+[879,0,592]
             f=v[attr(p['indices']).reshape(-1,3)]
+            # Leave clear approaches to the new gate and building entrances.
+            # campus.py emits 12 triangles per trunk and 40 per crown.
+            if idx>=156 and k>=31:
+                trees=f.reshape(-1,12 if k==31 else 40,3,3)
+                assert np.ptp(trees,axis=(1,2)).max()<20
+                x,_,z=trees.mean(axis=(1,2)).T
+                clear=(((x<165)&(abs(z-715)<19)) |
+                       ((abs(x-390)<19)&(z>1036)&(z<1090)) |
+                       ((abs(x-815)<14)&(z>703)&(z<739)) |
+                       ((abs(x-1108)<16)&(z>779)&(z<830)))
+                f=trees[~clear].reshape(-1,3,3)
             tris.append(f); kinds.append(np.full(len(f),k,dtype=np.int16))
             if k>=32:continue
             top=f[:,:,1].max(1)
@@ -80,8 +91,7 @@ if __name__=='__main__':
     if '--bake' in sys.argv or not (cache/'campus.bin.gz').exists(): bake()
     if (src/'ui.html').exists():
         html=(src/'ui.html').read_text('utf8')
-        for key,val in [('LIBRARY',(root/'vendor/three.min.js').read_text('utf8')),('NOTICE',(root/'vendor/LICENSE').read_text('utf8')),('GAME_JS',(src/'main.js').read_text('utf8')),('CAMPUS_BIN',base64.b64encode((cache/'campus.bin.gz').read_bytes()).decode())]:
+        for key,val in [('LIBRARY',(root/'vendor/three.min.js').read_text('utf8')),('NOTICE',(root/'vendor/LICENSE').read_text('utf8')),('GAME_JS','\n'.join((src/f).read_text('utf8') for f in ['landmarks.js','years.js','main.js'])),('PANELS',(src/'panels.htm').read_text('utf8')),('STORY_CSS',(src/'story.css').read_text('utf8')),('CAMPUS_BIN',base64.b64encode((cache/'campus.bin.gz').read_bytes()).decode())]:
             html=html.replace('%%'+key+'%%',val)
         (out/'index.html').write_text(html,encoding='utf8')
         print('Offline HTML',len(html))
-
